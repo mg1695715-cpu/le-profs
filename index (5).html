@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LE PROF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1550b8">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--b:#1550b8;--bd:#0d3a8a;--y:#ffc928;--bg:#f3f6fc;--t:#14213d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--t);padding-bottom:72px}
+header{background:var(--b);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header img{width:36px;height:36px;border-radius:8px}header b{font-size:20px}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}
+.btn{background:var(--b);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:16px;cursor:pointer;margin:4px 4px 4px 0}
+.btn.y{background:var(--y);color:var(--t);font-weight:700}.btn.s{background:#e4ebf8;color:var(--bd)}
+input,select,textarea{width:100%;padding:10px;border:1px solid #b9c6e0;border-radius:10px;font-size:16px;margin:4px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:2px solid var(--y)}
+nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:12px;color:var(--bd)}nav button.on{background:var(--y);font-weight:700}
+.hero{text-align:center;padding:20px 10px}.hero h1{margin:8px 0;color:var(--b);font-size:34px}
+.bar{height:12px;background:#dde5f5;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.ok{color:#0a7d33;font-weight:700}.ko{color:#c0262d;font-weight:700}.tag{background:#fff3c4;border-radius:8px;padding:2px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>LE PROF</b><div style="font-size:12px">Révise aujourd'hui, réussis demain !</div></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const MATS=["Mathématiques","Physique-Chimie","Anglais","Espagnol","Français","SVT","Histoire-Géographie","Allemand"];
+const COURS=[
+{niv:"3",mat:"Mathématiques",titre:"Théorème de Thalès",obj:"Calculer une longueur avec deux droites parallèles.",exp:"Si (DE) est parallèle à (BC) dans le triangle ABC, alors AD/AB = AE/AC = DE/BC.",ex:"AB=6, AD=3, BC=10 : DE = 10×3/6 = 5.",res:"Parallèles → rapports égaux."},
+{niv:"3",mat:"Physique-Chimie",titre:"La loi d'Ohm",obj:"Relier tension, intensité et résistance.",exp:"Pour un conducteur ohmique, U = R × I (U en volts, R en ohms, I en ampères).",ex:"R=100 Ω, I=0,05 A : U = 5 V.",res:"U = R × I."},
+{niv:"3",mat:"Français",titre:"Le passé simple",obj:"Reconnaître et employer le passé simple.",exp:"Temps du récit pour les actions de premier plan. Ex. : il chanta, ils finirent.",ex:"Hier, il « ouvrit » la porte et « entra ».",res:"Passé simple = actions du récit."},
+{niv:"T",mat:"Mathématiques",titre:"Dérivée d'une fonction",obj:"Calculer des dérivées simples.",exp:"(xⁿ)' = n·xⁿ⁻¹ ; (u+v)' = u'+v' ; (k·u)' = k·u'.",ex:"f(x)=3x²+5x : f'(x)=6x+5.",res:"Descendre la puissance, la multiplier."},
+{niv:"T",mat:"SVT",titre:"La méiose",obj:"Comprendre la formation des gamètes.",exp:"La méiose, deux divisions successives, produit 4 cellules haploïdes (n chromosomes).",ex:"Cellule 2n=46 → gamètes n=23.",res:"Méiose : 2n → n."},
+{niv:"T",mat:"Anglais",titre:"Le present perfect",obj:"Employer have/has + participe passé.",exp:"Lie le passé au présent : I have finished my homework.",ex:"She has lived here since 2020.",res:"have/has + participe passé."}];
+const QCM=[
+{niv:"3",mat:"Mathématiques",q:"AD=3, AB=6, BC=10, (DE)//(BC). DE = ?",o:["4","5","6","20"],a:1,e:"DE = BC×AD/AB = 10×3/6 = 5."},
+{niv:"3",mat:"Physique-Chimie",q:"R=20 Ω, I=0,5 A. U = ?",o:["10 V","40 V","0,025 V","20,5 V"],a:0,e:"U = R×I = 20×0,5 = 10 V."},
+{niv:"3",mat:"Français",q:"Passé simple de « il chante » ?",o:["il chantait","il chanta","il a chanté","il chantera"],a:1,e:"Passé simple : il chanta."},
+{niv:"T",mat:"Mathématiques",q:"Dérivée de f(x)=x³ ?",o:["x²","3x","3x²","x⁴/4"],a:2,e:"(xⁿ)'=n·xⁿ⁻¹ → 3x²."},
+{niv:"T",mat:"SVT",q:"La méiose produit ?",o:["2 cellules 2n","4 cellules n","1 cellule n","4 cellules 2n"],a:1,e:"Deux divisions : 4 cellules haploïdes."},
+{niv:"T",mat:"Anglais",q:"« She ___ here since 2020 » ?",o:["lives","lived","has lived","is living"],a:2,e:"since + present perfect."}];
+let S=JSON.parse(localStorage.getItem("leprof")||'{"nom":"","niv":"3","done":[],"sc":[],"ex":[],"cx":[],"su":{},"obj":5}');
+const save=()=>localStorage.setItem("leprof",JSON.stringify(S));
+const $=id=>document.getElementById(id);let tab="home",timer=null;
+const allC=()=>COURS.concat(S.cx);
+const NAV=[["home","🏠","Accueil"],["cours","📘","Cours"],["sujets","📄","Sujets"],["exo","✏️","Exercices"],["exam","⏱️","Examen"],["ia","🤖","Prof IA"],["dash","📊","Bilan"],["admin","⚙️","Admin"]];
+function go(t){tab=t;clearInterval(timer);render()}
+function render(){
+$("nav").innerHTML=NAV.map(n=>`<button class="${n[0]==tab?'on':''}" onclick="go('${n[0]}')">${n[1]}<br>${n[2]}</button>`).join("");
+({home,cours,sujets,exo,exam,ia,dash,admin})[tab]()}
+function home(){$("app").innerHTML=`<div class="hero"><img src="icon-192.png" width="96" style="border-radius:20px"><h1>LE PROF</h1><p>Révise aujourd'hui, réussis demain !</p>
+<input id="nom" placeholder="Ton prénom" value="${S.nom}" onchange="S.nom=this.value;save()">
+<button class="btn y" onclick="S.niv='3';save();go('cours')">Classe de 3ème (BEPC)</button>
+<button class="btn y" onclick="S.niv='T';save();go('cours')">Classe de Terminale (BAC)</button></div>
+<div class="card">${S.nom?'Bonjour '+S.nom+' ! ':''}Accède aux <a href="#" onclick="go('sujets')">anciens sujets</a>, aux <a href="#" onclick="go('cours')">cours</a>, aux <a href="#" onclick="go('exo')">exercices</a> ou au <a href="#" onclick="go('ia')">Prof IA</a>.</div>
+<div class="card"><button class="btn s" id="inst" style="display:none">📲 Installer l'application</button><small>Fonctionne hors connexion une fois ouverte.</small></div>`;
+if(window.dp){$("inst").style.display="";$("inst").onclick=()=>window.dp.prompt()}}
+function cours(){
+$("app").innerHTML=`<h2>Cours – ${S.niv=="3"?"3ème":"Terminale"}</h2>
+<select onchange="S.niv=this.value;save();cours()"><option value="3" ${S.niv=="3"?"selected":""}>3ème</option><option value="T" ${S.niv=="T"?"selected":""}>Terminale</option></select>
+<input id="q" placeholder="🔍 Rechercher un cours" oninput="lc()"><div id="lc"></div>
+<p class="tag">Contenus de démonstration – à compléter avec les programmes officiels.</p>`;lc()}
+function lc(){const q=($("q").value||"").toLowerCase();const l=allC().map((c,i)=>[c,i]).filter(([c])=>c.niv==S.niv&&(c.titre+c.mat).toLowerCase().includes(q));
+$("lc").innerHTML=l.map(([c,i])=>`<div class="card" onclick="voir(${i})"><span class="tag">${c.mat}</span> <b>${c.titre}</b>${S.done.includes(c.titre)?' ✅':''}</div>`).join("")||"<p>Aucun cours.</p>"}
+function voir(i){const c=allC()[i];$("app").innerHTML=`<button class="btn s" onclick="cours()">← Retour</button><div class="card"><span class="tag">${c.mat}</span><h2>${c.titre}</h2>
+<h4>🎯 Objectifs</h4>${c.obj}<h4>📖 Explication</h4>${c.exp}<h4>💡 Exemple</h4>${c.ex}<h4>⭐ À retenir</h4><b>${c.res}</b><br><br>
+<button class="btn y" onclick="fin('${c.titre.replace(/'/g,"\\'")}')">Marquer comme terminé</button></div>`}
+function fin(t){if(!S.done.includes(t))S.done.push(t);save();cours()}
+function sujets(){const yrs=[];for(let y=2026;y>=2010;y--)yrs.push(y);
+$("app").innerHTML=`<h2>Anciens sujets</h2><select id="ex"><option>BEPC</option><option>BAC</option></select><select id="mt">${MATS.map(m=>`<option>${m}</option>`).join("")}</select>
+<button class="btn" onclick="ls()">Afficher</button><div id="ls"></div>
+<p class="tag">Seuls les sujets officiels ajoutés (lien PDF) sont affichés. Aucun sujet n'est inventé.</p>`;ls()}
+function ls(){const e=$("ex").value,m=$("mt").value;let h="";for(let y=2026;y>=2010;y--){const k=`${e}|${y}|${m}`,u=S.su[k];
+h+=`<div class="card">${e} ${y} – ${m}<br>`+(u?`<a class="btn s" href="${u}" target="_blank">👁️ Consulter</a><a class="btn s" href="${u}" download>⬇️ Télécharger</a>`:`<span class="ko">Sujet indisponible</span>`)+"</div>"}$("ls").innerHTML=h}
+function exo(){$("app").innerHTML=`<h2>Exercices (QCM)</h2>`+QCM.filter(x=>x.niv==S.niv).map((x,i)=>`<div class="card"><b>${x.mat}</b><br>${x.q}<div>${x.o.map((o,j)=>`<button class="btn s" onclick="rep(this,${QCM.indexOf(x)},${j})">${o}</button>`).join("")}</div><div></div></div>`).join("")}
+function rep(b,i,j){const x=QCM[i],ok=j==x.a;S.sc.push({m:x.mat,ok:ok?1:0});save();b.parentNode.nextSibling.innerHTML=ok?`<span class="ok">✔ Bravo ! +1</span> ${x.e}`:`<span class="ko">✘ Faux.</span> ${x.e}`;b.parentNode.querySelectorAll("button").forEach(z=>z.disabled=true)}
+function exam(){$("app").innerHTML=`<h2>Examen blanc</h2><div class="card"><select id="ee"><option>BEPC</option><option>BAC</option></select><button class="btn y" onclick="startE()">Démarrer (5 min)</button></div>
+<h4>Historique</h4>${S.ex.map(e=>`<div class="card">${e.d} – ${e.e} : <b>${e.n}/20</b></div>`).join("")||"<p>Aucun examen.</p>"}`}
+function startE(){const e=$("ee").value,qs=QCM.filter(x=>x.niv==(e=="BEPC"?"3":"T")).sort(()=>Math.random()-.5);let t=300;
+$("app").innerHTML=`<h2>${e} blanc – <span id="ch">05:00</span></h2>`+qs.map((x,i)=>`<div class="card">${x.q}${x.o.map((o,j)=>`<label style="display:block"><input type="radio" name="q${i}" value="${j}" style="width:auto"> ${o}</label>`).join("")}</div>`).join("")+`<button class="btn y" id="fx">Terminer</button>`;
+const end=()=>{clearInterval(timer);let p=0;qs.forEach((x,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r&&+r.value==x.a)p++});const n=Math.round(p/qs.length*200)/10;S.ex.push({d:new Date().toLocaleDateString("fr-FR"),e,n});save();
+$("app").innerHTML=`<div class="card"><h2>Résultat : ${n}/20</h2>`+qs.map(x=>`<p><b>${x.q}</b><br>Réponse : ${x.o[x.a]} – ${x.e}</p>`).join("")+`<button class="btn" onclick="exam()">OK</button></div>`};
+$("fx").onclick=end;timer=setInterval(()=>{t--;$("ch").textContent=String(t/60|0).padStart(2,"0")+":"+String(t%60).padStart(2,"0");if(t<=0)end()},1000)}
+function ia(){$("app").innerHTML=`<h2>Mon Professeur IA</h2><div class="card"><div id="chat"><p>Pose une question sur un cours (ex. « Thalès »).</p></div><input id="qi" placeholder="Ta question..."><button class="btn y" onclick="ask()">Envoyer</button></div>
+<p class="tag">Mode hors ligne : réponses tirées des cours. L'IA complète (gratuite, ex. Gemini) nécessite un petit serveur relais : prochaine étape.</p>`}
+function ask(){const q=$("qi").value.toLowerCase();const c=allC().find(c=>q&&(q.includes(c.titre.toLowerCase().split(" ").pop())||c.titre.toLowerCase().split(" ").some(w=>w.length>4&&q.includes(w))));
+$("chat").innerHTML+=`<p><b>Toi :</b> ${$("qi").value}</p><p><b>Prof :</b> ${c?`Voici le cours « ${c.titre} » : ${c.exp} Exemple : ${c.ex} Retiens : ${c.res}`:"Je n'ai pas trouvé ce sujet dans les cours. Essaie un autre mot-clé."}</p>`;$("qi").value=""}
+function dash(){const n=S.sc.length,ok=S.sc.reduce((a,b)=>a+b.ok,0),moy=n?Math.round(ok/n*200)/10:0;
+const par=MATS.map(m=>{const l=S.sc.filter(s=>s.m==m);return l.length?[m,l.reduce((a,b)=>a+b.ok,0)/l.length]:null}).filter(Boolean);
+$("app").innerHTML=`<h2>Mon tableau de bord</h2><div class="card">Cours terminés : <b>${S.done.length}</b><br>Exercices réalisés : <b>${n}</b><br>Moyenne : <b>${moy}/20</b></div>
+<div class="card"><b>Objectif du jour : ${S.obj} exercices</b><div class="bar"><i style="width:${Math.min(100,n/S.obj*100)}%"></i></div></div>
+<div class="card"><b>Matières</b>${par.map(([m,r])=>`<p>${m} : ${r>=.7?'<span class="ok">maîtrisée</span>':'<span class="ko">à améliorer</span>'}</p>`).join("")||"<p>Fais des exercices !</p>"}</div>`}
+function admin(){const ok=sessionStorage.adm;if(!ok){$("app").innerHTML=`<h2>Administration</h2><div class="card"><input id="pin" type="password" placeholder="Code admin"><button class="btn" onclick="if($('pin').value=='1234'){sessionStorage.adm=1;admin()}else alert('Code incorrect')">Entrer</button><small>Démo : code 1234 (à changer).</small></div>`;return}
+$("app").innerHTML=`<h2>Administration</h2><div class="card"><h4>Ajouter un cours</h4><select id="an"><option value="3">3ème</option><option value="T">Terminale</option></select><select id="am">${MATS.map(m=>`<option>${m}</option>`).join("")}</select>
+<input id="at" placeholder="Titre"><textarea id="ao" placeholder="Objectifs"></textarea><textarea id="ae" placeholder="Explication"></textarea><textarea id="ax" placeholder="Exemple"></textarea><input id="ar" placeholder="À retenir"><button class="btn" onclick="addC()">Ajouter</button></div>
+<div class="card"><h4>Ajouter un sujet PDF (lien)</h4><select id="se"><option>BEPC</option><option>BAC</option></select><input id="sy" type="number" placeholder="Année" min="2010" max="2026"><select id="sm">${MATS.map(m=>`<option>${m}</option>`).join("")}</select><input id="su" placeholder="Lien du PDF officiel"><button class="btn" onclick="addS()">Ajouter</button></div>
+<div class="card"><b>${S.cx.length}</b> cours ajoutés. <button class="btn s" onclick="sessionStorage.clear();admin()">Quitter</button></div>`}
+function addC(){if(!$("at").value)return alert("Titre ?");S.cx.push({niv:$("an").value,mat:$("am").value,titre:$("at").value,obj:$("ao").value,exp:$("ae").value,ex:$("ax").value,res:$("ar").value});save();admin();alert("Cours ajouté")}
+function addS(){if(!$("su").value||!$("sy").value)return alert("Année et lien ?");S.su[`${$("se").value}|${$("sy").value}|${$("sm").value}`]=$("su").value;save();alert("Sujet ajouté")}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.dp=e;if(tab=="home")render()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+render();
+</script></body></html>
